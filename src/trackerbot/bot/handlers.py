@@ -162,7 +162,7 @@ def create_router(session_factory: async_sessionmaker, settings: Settings) -> Ro
     async def start(message: Message) -> None:
         user = await resolve_user(message.from_user.id)
         await message.answer(
-            f"{translate('welcome', user.locale)}\n\n{translate('main_menu', user.locale)}",
+            translate("welcome", user.locale),
             reply_markup=reply_main_menu(user.locale),
         )
         await message.answer(translate("main_menu", user.locale), reply_markup=main_menu(user.locale))
@@ -932,7 +932,16 @@ def _format_stats_summary(summary, locale: Locale) -> str:
         top=top,
     )
     if summary.value_target:
-        text = f"{text}\n{translate('count_label', locale)}: {summary.value_total}/{summary.value_target}"
+        value_rate = round((summary.value_total / summary.value_target) * 100, 2) if summary.value_target else 0.0
+        remaining = max(summary.value_target - summary.value_total, 0)
+        average = round(summary.value_total / summary.planned, 2) if summary.planned else 0.0
+        text = (
+            f"{text}\n"
+            f"{translate('count_label', locale)}: {summary.value_total}/{summary.value_target}\n"
+            f"{translate('count_rate_label', locale)}: {value_rate}%\n"
+            f"{translate('count_remaining_label', locale)}: {remaining}\n"
+            f"{translate('count_average_label', locale)}: {average}"
+        )
     return text
 
 
