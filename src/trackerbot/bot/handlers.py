@@ -33,7 +33,7 @@ from trackerbot.i18n import translate
 from trackerbot.schemas import ActivityCreate
 from trackerbot.services.achievements import AchievementService
 from trackerbot.services.activities import ActivityService
-from trackerbot.services.completions import CompletionService
+from trackerbot.services.completions import ActivityNotScheduledTodayError, CompletionService
 from trackerbot.services.stats import StatsService
 from trackerbot.services.users import UserService
 from trackerbot.utils.schedule import mask_to_weekdays, weekdays_to_mask
@@ -668,6 +668,9 @@ def create_router(session_factory: async_sessionmaker, settings: Settings) -> Ro
             except LookupError:
                 await callback.answer(translate("activity_not_found", user.locale), show_alert=True)
                 return
+            except ActivityNotScheduledTodayError:
+                await callback.answer(translate("activity_not_scheduled_today", user.locale), show_alert=True)
+                return
             await achievement_service.evaluate_for_user(user.id)
             await session.commit()
         await show_today(callback, user.id, user.locale, user.timezone)
@@ -681,13 +684,16 @@ def create_router(session_factory: async_sessionmaker, settings: Settings) -> Ro
         if activity is None or activity.track_mode != TrackMode.COUNT or activity.target_value is None:
             await callback.answer(translate("activity_not_found", user.locale), show_alert=True)
             return
-        current_value = 0
+        current_value = None
         async with session_factory() as session:
             items = await ActivityService(session).list_today(user.id, user.timezone, datetime.now(UTC))
         for item in items:
             if item.activity_id == activity_id:
                 current_value = item.current_value
                 break
+        if current_value is None:
+            await callback.answer(translate("activity_not_scheduled_today", user.locale), show_alert=True)
+            return
         await state.set_state(ProgressStates.waiting_value)
         await state.update_data(progress_activity_id=activity_id)
         await callback.message.answer(
@@ -725,6 +731,10 @@ def create_router(session_factory: async_sessionmaker, settings: Settings) -> Ro
                     amount,
                     datetime.now(UTC),
                 )
+            except ActivityNotScheduledTodayError:
+                await message.answer(translate("activity_not_scheduled_today", user.locale))
+                await state.clear()
+                return
             except (LookupError, ValueError):
                 await message.answer(translate("activity_not_found", user.locale))
                 await state.clear()
@@ -753,6 +763,9 @@ def create_router(session_factory: async_sessionmaker, settings: Settings) -> Ro
             completion_service = CompletionService(session)
             try:
                 await completion_service.reset_value_today(user.id, activity_id, user.timezone, datetime.now(UTC))
+            except ActivityNotScheduledTodayError:
+                await callback.answer(translate("activity_not_scheduled_today", user.locale), show_alert=True)
+                return
             except (LookupError, ValueError):
                 await callback.answer(translate("activity_not_found", user.locale), show_alert=True)
                 return

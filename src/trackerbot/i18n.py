@@ -162,6 +162,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "progress_prompt": {"ru": "Введите, сколько вы сделали сегодня для \"{title}\". Сейчас: {current}/{target}.", "en": "Enter how much you did today for \"{title}\". Current: {current}/{target}."},
     "progress_added": {"ru": "Прогресс обновлён: {current}/{target}.", "en": "Progress updated: {current}/{target}."},
     "progress_reset": {"ru": "Прогресс за сегодня сброшен.", "en": "Today's progress has been reset."},
+    "activity_not_scheduled_today": {
+        "ru": "Эта активность не запланирована на сегодня.",
+        "en": "This activity is not scheduled for today.",
+    },
     "reset_progress_button": {"ru": "Сбросить", "en": "Reset"},
     "invalid_positive_number": {"ru": "Введите положительное целое число.", "en": "Enter a positive whole number."},
     "invalid_time": {"ru": "Не удалось распознать время. Используйте HH:MM.", "en": "Could not parse time. Use HH:MM."},
