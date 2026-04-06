@@ -1,4 +1,4 @@
-# Dimabot
+# Task tracker
 
 Telegram bot for tracking habits and tasks with PostgreSQL, Docker, reminders, statistics, and achievements.
 
